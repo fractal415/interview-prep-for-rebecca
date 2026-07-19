@@ -22,6 +22,8 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default function Home() {
   const [current, setCurrent] = useState<Question | null>(null);
   const [animKey, setAnimKey] = useState(0);
+  const [flyKey, setFlyKey] = useState(0);
+  const [flying, setFlying] = useState(false);
 
   function handleClick() {
     const pool = questions as Question[];
@@ -33,10 +35,14 @@ export default function Home() {
     }
     setCurrent(next);
     setAnimKey((k) => k + 1);
+
+    setFlyKey((k) => k + 1);
+    setFlying(true);
+    setTimeout(() => setFlying(false), 800);
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-400 via-orange-500 to-rose-600 flex flex-col items-center justify-center px-6 py-16">
+    <div className="min-h-screen bg-gradient-to-br from-sky-400 via-blue-600 to-indigo-800 flex flex-col items-center justify-center px-6 py-16">
       <div className="w-full max-w-2xl flex flex-col items-center text-center gap-3 mb-10">
         <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.15)]">
           Hi Rebecca — let&apos;s practice.
@@ -47,12 +53,22 @@ export default function Home() {
         </p>
       </div>
 
-      <button
-        onClick={handleClick}
-        className="relative z-10 rounded-full bg-black text-white text-xl font-bold px-10 py-5 shadow-[0_8px_0_rgba(0,0,0,0.35)] hover:shadow-[0_4px_0_rgba(0,0,0,0.35)] hover:translate-y-1 active:translate-y-2 active:shadow-none transition-all duration-150"
-      >
-        Give me a question
-      </button>
+      <div className="relative z-10 flex items-center gap-4">
+        {current && (
+          <button
+            onClick={() => setCurrent(null)}
+            className="rounded-full bg-white text-black text-base font-bold px-6 py-5 shadow-[0_8px_0_rgba(0,0,0,0.35)] hover:shadow-[0_4px_0_rgba(0,0,0,0.35)] hover:translate-y-1 active:translate-y-2 active:shadow-none transition-all duration-150"
+          >
+            ← Back
+          </button>
+        )}
+        <button
+          onClick={handleClick}
+          className="rounded-full bg-black text-white text-xl font-bold px-10 py-5 shadow-[0_8px_0_rgba(0,0,0,0.35)] hover:shadow-[0_4px_0_rgba(0,0,0,0.35)] hover:translate-y-1 active:translate-y-2 active:shadow-none transition-all duration-150"
+        >
+          Give me a question
+        </button>
+      </div>
 
       <div className="w-full max-w-xl mt-12 min-h-[220px] flex items-center justify-center">
         {current && (
@@ -72,6 +88,12 @@ export default function Home() {
           </div>
         )}
       </div>
+
+      {flying && (
+        <div key={flyKey} className="fly-icon" aria-hidden="true">
+          🌈
+        </div>
+      )}
 
       <a
         href="https://buildbeautifully.lovable.app/"
@@ -96,6 +118,28 @@ export default function Home() {
         }
         .animate-card-in {
           animation: card-in 0.4s ease-out;
+        }
+        @keyframes fly-across {
+          0% {
+            opacity: 0;
+            transform: translate(-10vw, 10vh) scale(0.5);
+          }
+          15% {
+            opacity: 1;
+          }
+          100% {
+            opacity: 0;
+            transform: translate(110vw, -110vh) scale(1.8);
+          }
+        }
+        .fly-icon {
+          position: fixed;
+          left: 0;
+          bottom: 0;
+          font-size: 4rem;
+          z-index: 100;
+          pointer-events: none;
+          animation: fly-across 0.8s ease-in forwards;
         }
       `}</style>
     </div>
